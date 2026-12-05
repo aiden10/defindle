@@ -1,10 +1,11 @@
 import json
+import os
 import boto3
 from datetime import date
 import hashlib
 
 s3 = boto3.client('s3')
-BUCKET = 'defindle-test-bucket'
+BUCKET = os.environ.get('BUCKET_NAME', 'defindle-bucket')
 
 def s3_read_json(key):
     response = s3.get_object(Bucket=BUCKET, Key=key)

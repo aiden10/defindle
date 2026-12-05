@@ -1,0 +1,121 @@
+name: Deploy AWS Lambdas
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - 'server/**'
+      - '.github/workflows/deploy-lambdas.yml'
+      - '.github/scripts/**'
+  pull_request:
+    branches:
+      - master
+      - main
+    paths:
+      - 'server/**'
+      - '.github/workflows/deploy-lambdas.yml'
+      - '.github/scripts/**'
+  workflow_dispatch:
+    inputs:
+      deploy_all:
+        description: 'Deploy all Lambda functions in server/lambdas.json'
+        required: true
+        type: boolean
+        default: true
+
+jobs:
+  validate:
+    name: Validate Lambda code & deploy config
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Syntax check Lambda handlers
+        run: python -m py_compile server/*.py
+
+      - name: Run deploy script unit tests
+        run: python -m unittest discover -s .github/scripts -p "test_*.py" -v
+
+      - name: Dry-run Lambda packaging
+        run: python .github/scripts/deploy_lambdas.py --deploy-all --dry-run --allow-placeholders
+
+  deploy:
+    name: Deploy changed Lambdas to AWS
+    needs: validate
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: deploy-lambdas-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      AWS_REGION: us-east-2
+      HAS_OIDC_ROLE: ${{ secrets.AWS_ROLE_ARN != '' }}
+      HAS_IAM_KEYS: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.AWS_SECRET_ACCESS_KEY != '' }}
+
+    steps:
+      - name: Verify AWS credentials are configured
+        if: env.HAS_OIDC_ROLE != 'true' && env.HAS_IAM_KEYS != 'true'
+        run: |
+          echo "::error::No AWS credentials configured. Add AWS_ROLE_ARN (recommended OIDC) or AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY in GitHub repository secrets. See server/README.md."
+          exit 1
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Configure AWS credentials (OIDC)
+        if: env.HAS_OIDC_ROLE == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Configure AWS credentials (IAM access keys)
+        if: env.HAS_OIDC_ROLE != 'true' && env.HAS_IAM_KEYS == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy changed Lambda functions
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.deploy_all }}" = "true" ]; then
+              python .github/scripts/deploy_lambdas.py --deploy-all
+            else
+              echo "Manual dispatch with deploy_all=false; nothing deployed."
+            fi
+            exit 0
+          fi
+
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            python .github/scripts/deploy_lambdas.py --deploy-all
+            exit 0
+          fi
+
+          mapfile -t CHANGED < <(git diff --name-only "$BEFORE" "${{ github.sha }}" -- server/ .github/workflows/deploy-lambdas.yml .github/scripts/deploy_lambdas.py)
+          if [ "${#CHANGED[@]}" -eq 0 ]; then
+            echo "No Lambda or workflow files changed."
+            exit 0
+          fi
+
+          python .github/scripts/deploy_lambdas.py --changed-files "${CHANGED[@]}"

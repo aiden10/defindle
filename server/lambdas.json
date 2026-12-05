@@ -1,0 +1,23 @@
+{
+  "region": "us-east-2",
+  "functions": {
+    "server/daily.py": [
+      "defindle"
+    ],
+    "server/custom_word.py": [
+      "defindle-custom-word"
+    ],
+    "server/generate_jwt.py": [
+      "defindle-generate-token"
+    ],
+    "server/check_token.py": [
+      "defindle-check-token"
+    ],
+    "server/get_stats.py": [
+      "defindle-get-stats"
+    ],
+    "server/update_stats.py": [
+      "defindle-update-stats"
+    ]
+  }
+}
