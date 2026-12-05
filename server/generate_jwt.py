@@ -63,11 +63,21 @@ def lambda_handler(event, context):
                     "token": app_token,
                     "stats": {
                         "current_streak": 0,
+                        "max_streak": 0,
                         "completed_games": 0,
                         "give_up_count": 0,
                         "incorrect_guesses": 0,
                         "correct_guesses": 0,
-                        "days_played": 0
+                        "days_played": 0,
+                        "last_played_date": None,
+                        "guess_distribution": {
+                            "1": 0,
+                            "2": 0,
+                            "3": 0,
+                            "4": 0,
+                            "5": 0,
+                            "6": 0
+                        }
                     }
                 }
             )

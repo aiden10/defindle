@@ -1,0 +1,131 @@
+.archive-modal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(92vw, 480px);
+    max-height: 90vh;
+    overflow-y: auto;
+    background-color: rgb(244, 244, 235);
+    border: 4px solid #000;
+    border-radius: 8px;
+    box-shadow: 0px 11px 15px -7px rgba(0, 0, 0, 0.2),
+                0px 24px 38px 3px rgba(0, 0, 0, 0.14),
+                0px 9px 46px 8px rgba(0, 0, 0, 0.12);
+    padding: 24px 28px;
+    font-family: "Source Serif 4", serif;
+    box-sizing: border-box;
+}
+
+.archive-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #000;
+    padding-bottom: 8px;
+}
+
+.archive-modal-header h2 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 400;
+}
+
+.archive-modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    color: #000;
+    padding: 0 4px;
+}
+
+.archive-modal-close:hover {
+    opacity: 0.6;
+}
+
+.archive-modal-desc {
+    margin: 0 0 14px;
+    font-size: 15px;
+    color: #333;
+}
+
+.archive-date-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.archive-date-input {
+    flex: 1;
+    font-family: "Source Serif 4", serif;
+    font-size: 16px;
+    padding: 10px 12px;
+    background-color: #f5f5f5;
+    border: 2px solid #000;
+    border-radius: 6px;
+}
+
+.archive-error {
+    color: #8b2020;
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.archive-section-title {
+    margin: 14px 0 8px;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.archive-recent-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.archive-day-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background-color: #f5f5f5;
+    border: 2px solid #000;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: "Roboto Mono", monospace;
+    font-size: 13px;
+    color: #000;
+}
+
+.archive-day-btn:hover {
+    background-color: #fff;
+    opacity: 0.8;
+}
+
+.archive-day-won {
+    background-color: #d9d9a3;
+}
+
+.archive-day-done {
+    background-color: #e1dfd6;
+}
+
+.archive-day-active {
+    outline: 3px solid #a0a066;
+}
+
+.archive-day-badge {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.archive-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

@@ -1,6 +1,16 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
-import { Auth, END_CAUSES } from './types';
+import { ArchiveCompletionMap, Auth, DailyGameResult, DailyOutcome, END_CAUSES, PlayerStats } from './types';
 import { MAX_GUESSES, BASE_URL } from './constants';
+import { saveDailyGameState } from './dailyStorage';
+import {
+    applyDailyResultToStats,
+    createEmptyStats,
+    getUtcDateString,
+    loadArchiveCompletions,
+    saveArchiveCompletion,
+    saveLocalStats
+} from './statsStorage';
+import { useUpdateStats } from './hooks';
 import wordKeys from '../resources/words_keys.json';
 import customGameKeys from '../resources/custom_game_keys.json';
 
@@ -28,26 +38,32 @@ interface GameContextType {
     setEndCause: (cause: END_CAUSES) => void;
     modalOpen: boolean;
     setModalOpen: (open: boolean) => void;
+    statsModalOpen: boolean;
+    setStatsModalOpen: (open: boolean) => void;
+    archiveModalOpen: boolean;
+    setArchiveModalOpen: (open: boolean) => void;
     handleGuess: () => void;
     handleGiveUp: () => void;
     handleCustomWord: (customWord: string) => string;
     customGame: boolean;
     setCustomGame: (custom: boolean) => void;
+    isArchiveGame: boolean;
+    setIsArchiveGame: (archive: boolean) => void;
+    gameDate: string;
+    setGameDate: (date: string) => void;
+    todayDate: string;
+    setTodayDate: (date: string) => void;
+    dailyCompleted: boolean;
+    setDailyCompleted: (completed: boolean) => void;
+    isReplay: boolean;
+    setIsReplay: (replay: boolean) => void;
     restartGame: () => void;
+    resetBoardForNewGame: () => void;
     auth: Auth;
     setAuth: (auth: Auth) => void;
-    currentStreak: number;
-    setCurrentStreak: (streak: number) => void;
-    completedGames: number;
-    setCompletedGames: (games: number) => void;
-    giveUpCount: number;
-    setGiveUpCount: (count: number) => void;
-    incorrectGuesses: number;
-    setIncorrectGuesses: (guesses: number) => void;
-    correctGuesses: number;
-    setCorrectGuesses: (guesses: number) => void;
-    daysPlayed: number;
-    setDaysPlayed: (days: number) => void;
+    stats: PlayerStats;
+    setStats: (stats: PlayerStats) => void;
+    archiveCompletions: ArchiveCompletionMap;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -65,16 +81,57 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const [winScreenVisible, setWinScreenVisible] = useState(false);
     const [endCause, setEndCause] = useState(END_CAUSES.NONE);
     const [modalOpen, setModalOpen] = useState<boolean>(false);
+    const [statsModalOpen, setStatsModalOpen] = useState<boolean>(false);
+    const [archiveModalOpen, setArchiveModalOpen] = useState<boolean>(false);
     const [customGame, setCustomGame] = useState<boolean>(false);
-    const [auth, setAuth] = useState<Auth>({loading: true, user: null});
-    
-    // Stats
-    const [currentStreak, setCurrentStreak] = useState<number>(0);
-    const [completedGames, setCompletedGames] = useState<number>(0);
-    const [giveUpCount, setGiveUpCount] = useState<number>(0);
-    const [incorrectGuesses, setIncorrectGuesses] = useState<number>(0);
-    const [correctGuesses, setCorrectGuesses] = useState<number>(0);
-    const [daysPlayed, setDaysPlayed] = useState<number>(0);
+    const [isArchiveGame, setIsArchiveGame] = useState<boolean>(false);
+    const [gameDate, setGameDate] = useState<string>(getUtcDateString());
+    const [todayDate, setTodayDate] = useState<string>(getUtcDateString());
+    const [dailyCompleted, setDailyCompleted] = useState<boolean>(false);
+    const [isReplay, setIsReplay] = useState<boolean>(false);
+    const [auth, setAuth] = useState<Auth>({ loading: true, user: null });
+
+    const [stats, setStats] = useState<PlayerStats>(() => createEmptyStats());
+    const [archiveCompletions, setArchiveCompletions] = useState<ArchiveCompletionMap>(() => loadArchiveCompletions());
+
+    const { submitDailyResult } = useUpdateStats(setStats);
+
+    const recordCompletedGame = useCallback((
+        outcome: DailyOutcome,
+        incorrectCount: number,
+        totalGuesses: number
+    ) => {
+        if (customGame) return;
+
+        if (isArchiveGame) {
+            if (!isReplay && gameDate) {
+                setArchiveCompletions(saveArchiveCompletion(gameDate, { outcome, guesses: totalGuesses }));
+            }
+            return;
+        }
+
+        // Prevent stat farming: ignore replays or already-completed daily games.
+        if (isReplay || dailyCompleted) return;
+
+        const effectiveDate = gameDate || todayDate || getUtcDateString();
+        const result: DailyGameResult = {
+            date: effectiveDate,
+            outcome,
+            incorrectGuesses: incorrectCount,
+            totalGuesses
+        };
+
+        setDailyCompleted(true);
+        setStats((prev) => {
+            const { stats: nextStats, updated } = applyDailyResultToStats(prev, result);
+            if (updated) {
+                saveLocalStats(nextStats);
+            }
+            return nextStats;
+        });
+
+        submitDailyResult(result);
+    }, [customGame, isArchiveGame, isReplay, dailyCompleted, gameDate, todayDate, submitDailyResult]);
 
     const handleCustomWord = (customWord: string) => {
         if (customWord in customGameKeys) return `${BASE_URL}/custom/${btoa(customWord)}`;
@@ -82,16 +139,19 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const handleGiveUp = useCallback(() => {
-        if (customGame) setWinScreenText(`The word was ${word}`);
-        else setWinScreenText(`The word was ${word}. Try again tomorrow!`);
+        if (customGame || isArchiveGame || isReplay) {
+            setWinScreenText(`The word was ${word}`);
+        } else {
+            setWinScreenText(`The word was ${word}. Try again tomorrow!`);
+        }
         setEndCause(END_CAUSES.GIVE_UP);
         setWinScreenVisible(true);
-        if (!customGame) {
-            setGiveUpCount((prev) => prev + 1);
-            setCurrentStreak(0);
-            localStorage.setItem('word', word);
+
+        if (!customGame && !isArchiveGame && !isReplay) {
+            saveDailyGameState({ word, guesses, completed: true });
         }
-    }, [word, customGame, setWinScreenText, setEndCause, setWinScreenVisible]);
+        recordCompletedGame('give_up', guesses.length, guesses.length);
+    }, [word, guesses, customGame, isArchiveGame, isReplay, recordCompletedGame]);
 
     const handleGuess = useCallback(() => {
         setInputClear((prev) => prev + 1);
@@ -112,72 +172,76 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             return;
         }
 
-        if (guesses.includes(currentGuess)) {
+        if (guesses.some((g) => g.toLowerCase() === currentGuess.toLowerCase())) {
             setToastVisible(true);
             setToastHeading('Already guessed');
             setToastMessage(`The word: '${currentGuess}' has already been guessed`);
             return;
         }
 
+        const updatedGuesses = [...guesses, currentGuess];
+
         // incorrect
         if (currentGuess.toLowerCase() !== word.toLowerCase()) {
-            setGuesses((prev) => [...prev, currentGuess]);
-            if (!customGame){
-                localStorage.setItem('guessesToday', JSON.stringify([...guesses, currentGuess]));
-                setIncorrectGuesses((prev) => prev + 1);
-                if (guesses.length + 1 >= MAX_GUESSES) {
-                    localStorage.setItem('word', word);
-                    setCompletedGames((prev) => prev + 1);
+            setGuesses(updatedGuesses);
+            const outOfGuesses = updatedGuesses.length >= MAX_GUESSES;
+            if (!customGame && !isArchiveGame && !isReplay) {
+                saveDailyGameState({ word, guesses: updatedGuesses, completed: outOfGuesses });
+            }
+            if (outOfGuesses) {
+                if (customGame || isArchiveGame || isReplay) {
+                    setWinScreenText(`The word was ${word}`);
+                } else {
                     setWinScreenText(`The word was ${word}. Try again tomorrow!`);
-                    setCurrentStreak(0);
-                    setEndCause(END_CAUSES.INCORRECT_GUESSES);
-                    setWinScreenVisible(true);
                 }
+                setEndCause(END_CAUSES.INCORRECT_GUESSES);
+                setWinScreenVisible(true);
+                recordCompletedGame('incorrect_guesses', updatedGuesses.length, updatedGuesses.length);
             }
             return;
         }
 
         // correct
-        if (!customGame) {
-            const updatedGuesses = [...guesses, currentGuess];
-            setCompletedGames((prev) => prev + 1);
-            setCorrectGuesses((prev) => prev + 1);
-            localStorage.setItem('word', word);
-            localStorage.setItem('guessesToday', JSON.stringify(updatedGuesses));
-            setCurrentStreak((prev) => prev + 1);
+        if (!customGame && !isArchiveGame && !isReplay) {
+            saveDailyGameState({ word, guesses: updatedGuesses, completed: true });
         }
-        setGuesses((prev) => [...prev, currentGuess]);
+        setGuesses(updatedGuesses);
         setWinScreenText(`Congratulations, the word was ${word}`);
         setEndCause(END_CAUSES.CORRECT);
         setWinScreenVisible(true);
-
-    }, [
-        word,
-        guesses,
-        customGame,
-        setGuesses,
-        setToastVisible,
-        setToastHeading,
-        setToastMessage,
-        setInputClear,
-        setWinScreenVisible,
-        setWinScreenText,
-        setEndCause
-    ]);
+        recordCompletedGame('correct', guesses.length, updatedGuesses.length);
+    }, [word, guesses, customGame, isArchiveGame, isReplay, recordCompletedGame]);
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Enter' && !modalOpen) handleGuess();
+            if (
+                e.key === 'Enter' &&
+                !modalOpen &&
+                !statsModalOpen &&
+                !archiveModalOpen &&
+                !winScreenVisible
+            ) {
+                handleGuess();
+            }
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [handleGuess, modalOpen]);
+    }, [handleGuess, modalOpen, statsModalOpen, archiveModalOpen, winScreenVisible]);
 
-    const restartGame = () => {
+    const restartGame = useCallback(() => {
+        setIsReplay(true);
         setEndCause(END_CAUSES.NONE);
         setGuesses([]);
         setWinScreenVisible(false);
-    };
+    }, []);
+
+    const resetBoardForNewGame = useCallback(() => {
+        setIsReplay(false);
+        setEndCause(END_CAUSES.NONE);
+        setGuesses([]);
+        setWinScreenVisible(false);
+        setWinScreenText("You've already completed today's word. Come back tomorrow.");
+    }, []);
 
     const value = {
         inputClear,
@@ -203,26 +267,32 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setEndCause,
         modalOpen,
         setModalOpen,
+        statsModalOpen,
+        setStatsModalOpen,
+        archiveModalOpen,
+        setArchiveModalOpen,
         handleGuess,
         handleGiveUp,
         handleCustomWord,
         customGame,
         setCustomGame,
+        isArchiveGame,
+        setIsArchiveGame,
+        gameDate,
+        setGameDate,
+        todayDate,
+        setTodayDate,
+        dailyCompleted,
+        setDailyCompleted,
+        isReplay,
+        setIsReplay,
         restartGame,
+        resetBoardForNewGame,
         auth,
         setAuth,
-        currentStreak,
-        setCurrentStreak,
-        completedGames,
-        setCompletedGames,
-        giveUpCount,
-        setGiveUpCount,
-        incorrectGuesses,
-        setIncorrectGuesses,
-        correctGuesses,
-        setCorrectGuesses,
-        daysPlayed,
-        setDaysPlayed
+        stats,
+        setStats,
+        archiveCompletions
     };
 
     return <GameContext.Provider value={value}>{children}</GameContext.Provider>;

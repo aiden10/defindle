@@ -8,7 +8,25 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  overflow: hidden;
+  overflow-y: auto;
+  padding: 20px 0;
+  box-sizing: border-box;
+}
+
+.win-screen-subtitle {
+  font-family: "Source Serif 4", serif;
+  font-size: 16px;
+  color: #444;
+  margin: 6px 16px 0;
+  text-align: center;
+}
+
+.win-screen-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 10px 15px;
 }
 
 #win-screen h1 {

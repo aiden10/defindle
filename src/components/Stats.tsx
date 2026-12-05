@@ -1,40 +1,30 @@
-
-import { useGame } from "../shared/GameContext";
+import { useGame } from '../shared/GameContext';
 import './Stats.css';
 
-export default function Stats(onTop: {top: boolean}) {
-    const {
-        currentStreak,
-        completedGames,
-        giveUpCount,
-        incorrectGuesses,
-        correctGuesses,
-    } = useGame();
+export default function Stats() {
+    const { stats } = useGame();
+    const winRate = stats.completedGames > 0
+        ? Math.round((stats.correctGuesses / stats.completedGames) * 100)
+        : 0;
 
     return (
-    <div
-        id="stats-container"
-        className={onTop.top ? "scroll-left": "scroll-right"}
-        style={onTop.top ? { top: 0, bottom: "auto" } : { top: "auto", bottom: 0 }}
-    >
-        {/* duplicate needed for seamless scroll */}
-        <p>incorrect guesses: {incorrectGuesses}</p>
-        <p>correct guesses: {correctGuesses}</p>
-        <p>current streak: {currentStreak}</p>
-        <p>completed games: {completedGames}</p>
-        <p>times given up: {giveUpCount}</p>
-        {/* <p>days played: {daysPlayed}</p> */}
-        <p>incorrect guesses: {incorrectGuesses}</p>
-        <p>correct guesses: {correctGuesses}</p>
-        <p>current streak: {currentStreak}</p>
-        <p>completed games: {completedGames}</p>
-        <p>times given up: {giveUpCount}</p>
-        <p>incorrect guesses: {incorrectGuesses}</p>
-        <p>correct guesses: {correctGuesses}</p>
-        <p>current streak: {currentStreak}</p>
-        <p>completed games: {completedGames}</p>
-        <p>times given up: {giveUpCount}</p>
-        {/* <p>days played: {daysPlayed}</p> */}
-    </div>
+        <div className="stats-summary-strip" aria-label="Daily stats summary">
+            <div className="stats-summary-item">
+                <span className="stats-summary-value">{stats.daysPlayed}</span>
+                <span className="stats-summary-label">days played</span>
+            </div>
+            <div className="stats-summary-item">
+                <span className="stats-summary-value">{winRate}%</span>
+                <span className="stats-summary-label">win rate</span>
+            </div>
+            <div className="stats-summary-item">
+                <span className="stats-summary-value">{stats.currentStreak}</span>
+                <span className="stats-summary-label">streak</span>
+            </div>
+            <div className="stats-summary-item">
+                <span className="stats-summary-value">{stats.maxStreak}</span>
+                <span className="stats-summary-label">max streak</span>
+            </div>
+        </div>
     );
 }

@@ -1,6 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { CHECK_TOKEN_URL, PROD_URL, CUSTOM_WORD_URL, GET_STATS_URL, UPDATE_STATS_URL } from "./constants";
-import { Auth } from "./types";
+import { Auth, DailyGameResult, PlayerStats } from "./types";
+import { getUtcDateString, loadLocalStats, normalizeStatsPayload, saveLocalStats } from "./statsStorage";
+
+export interface DailyWordPayload {
+  word: string;
+  definition: string[];
+  date: string;
+  today: string;
+  isArchive: boolean;
+}
 
 export function useAuth() {
   const [auth, setAuth] = useState<Auth>({ loading: true, user: null });
@@ -24,10 +33,16 @@ export function useCustomWord(base64Word: string | null) {
   const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!base64Word) return;
+    if (!base64Word) {
+      setData(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
 
     const fetchCustomWord = async () => {
       setLoading(true);
+      setError(null);
       try {
         const response = await fetch(`${CUSTOM_WORD_URL}?word=${encodeURIComponent(base64Word)}`);
         if (!response.ok) {
@@ -48,41 +63,74 @@ export function useCustomWord(base64Word: string | null) {
   return { data, error, loading };
 }
 
-export function useDailyWord() {
-  const [data, setData] = useState<{ word: string; definition: string[] } | null>(null);
+export function useDailyWord(archiveDate: string | null, enabled: boolean = true) {
+  const [data, setData] = useState<DailyWordPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(enabled);
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
     const fetchDailyWord = async () => {
+      setLoading(true);
+      setError(null);
       try {
-        const response = await fetch(PROD_URL);
+        const url = archiveDate
+          ? `${PROD_URL}?date=${encodeURIComponent(archiveDate)}`
+          : PROD_URL;
+        const response = await fetch(url);
         if (!response.ok) {
-          throw new Error(`Response status: ${response.status}`);
+          let message = `Response status: ${response.status}`;
+          try {
+            const errJson = await response.json();
+            if (errJson.error) message = errJson.error;
+          } catch {
+            // Keep default message.
+          }
+          throw new Error(message);
         }
         const json = await response.json();
-        setData({ word: json.word, definition: json.definition });
+        const fallbackToday = getUtcDateString();
+        const resolvedDate = typeof json.date === 'string' ? json.date : (archiveDate || fallbackToday);
+        const resolvedToday = typeof json.today === 'string' ? json.today : fallbackToday;
+        const isArchive = typeof json.isArchive === 'boolean'
+          ? json.isArchive
+          : Boolean(archiveDate && resolvedDate !== resolvedToday);
+
+        if (!cancelled) {
+          setData({
+            word: json.word,
+            definition: json.definition,
+            date: resolvedDate,
+            today: resolvedToday,
+            isArchive
+          });
+        }
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'An unknown error occurred');
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'An unknown error occurred');
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchDailyWord();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [archiveDate, enabled]);
 
   return { data, error, loading };
 }
 
-export function useStats(setters: {
-  setCurrentStreak: (streak: number) => void;
-  setCompletedGames: (games: number) => void;
-  setGiveUpCount: (count: number) => void;
-  setIncorrectGuesses: (guesses: number) => void;
-  setCorrectGuesses: (guesses: number) => void;
-  setDaysPlayed: (days: number) => void;
-}) {
+export function useStats(setStats: (stats: PlayerStats) => void) {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -90,6 +138,7 @@ export function useStats(setters: {
     const fetchStats = async () => {
       const token = localStorage.getItem("authToken");
       if (!token) {
+        setStats(loadLocalStats());
         setLoading(false);
         return;
       }
@@ -106,60 +155,46 @@ export function useStats(setters: {
         }
 
         const json = await response.json();
-        const stats = json.stats;
-        console.log(stats);
-
-        setters.setCurrentStreak(stats.current_streak);
-        setters.setCompletedGames(stats.completed_games);
-        setters.setGiveUpCount(stats.give_up_count);
-        setters.setIncorrectGuesses(stats.incorrect_guesses);
-        setters.setCorrectGuesses(stats.correct_guesses);
-        setters.setDaysPlayed(stats.days_played);
+        const normalized = normalizeStatsPayload(json.stats);
+        setStats(normalized);
+        saveLocalStats(normalized);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An unknown error occurred');
+        setStats(loadLocalStats());
       } finally {
         setLoading(false);
       }
     };
 
     fetchStats();
-  }, [setters]);
+  }, [setStats]);
 
   return { loading, error };
 }
 
-export function useUpdateStats(stats: {
-  currentStreak: number;
-  completedGames: number;
-  giveUpCount: number;
-  incorrectGuesses: number;
-  correctGuesses: number;
-  daysPlayed: number;
-}) {
+export function useUpdateStats(onStatsSynced?: (stats: PlayerStats) => void) {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const updateStats = async () => {
+  const submitDailyResult = useCallback(async (result: DailyGameResult) => {
     const token = localStorage.getItem("authToken");
     if (!token) {
-      console.log("No auth token, skipping stats update");
       return;
     }
 
     setLoading(true);
+    setError(null);
     try {
       const response = await fetch(UPDATE_STATS_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           token,
-          stats: {
-            current_streak: stats.currentStreak,
-            completed_games: stats.completedGames,
-            give_up_count: stats.giveUpCount,
-            incorrect_guesses: stats.incorrectGuesses,
-            correct_guesses: stats.correctGuesses,
-            days_played: stats.daysPlayed
+          result: {
+            date: result.date,
+            outcome: result.outcome,
+            incorrect_guesses: result.incorrectGuesses,
+            total_guesses: result.totalGuesses
           }
         })
       });
@@ -169,14 +204,18 @@ export function useUpdateStats(stats: {
       }
 
       const json = await response.json();
-      console.log("Stats updated:", json);
+      if (json.updated_stats) {
+        const synced = normalizeStatsPayload(json.updated_stats, result.date);
+        saveLocalStats(synced);
+        onStatsSynced?.(synced);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred');
       console.error("Failed to update stats:", err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [onStatsSynced]);
 
-  return { updateStats, loading, error };
+  return { submitDailyResult, loading, error };
 }
