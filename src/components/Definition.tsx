@@ -1,17 +1,28 @@
-import './Definition.css'
+import './Definition.css';
 import { useGame } from '../shared/GameContext';
+import { getWordPartsOfSpeech } from '../shared/wordInfo';
 
-export default function DefinitionContainer(){
-    const {definition, guesses} = useGame();
+export default function DefinitionContainer() {
+    const { definition, guesses, word } = useGame();
     const numToShow = Math.min(1 + guesses.length * 1, definition.length);
+    const partsOfSpeech = getWordPartsOfSpeech(word);
 
     return (
         <div id='definition-container'>
+            {partsOfSpeech.length > 0 && (
+                <div className='word-pos-bar' aria-label='Part of speech'>
+                    {partsOfSpeech.map((pos) => (
+                        <span key={pos} className='word-pos-pill'>
+                            {pos}
+                        </span>
+                    ))}
+                </div>
+            )}
             {definition.map((d, i) => {
                 const isBlurred = i >= numToShow;
                 return (
-                    <h1 
-                        key={i} 
+                    <h1
+                        key={i}
                         className={isBlurred ? 'blurred' : ''}
                     >
                         <mark>{d}</mark>

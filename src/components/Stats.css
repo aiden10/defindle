@@ -39,6 +39,7 @@
     transform: translate(-50%, -50%);
     width: min(90vw, 440px);
     max-height: 90vh;
+    overflow-x: hidden;
     overflow-y: auto;
     background-color: rgb(244, 244, 235);
     border: 4px solid #000;
@@ -140,8 +141,8 @@
 
 .dist-label {
     width: 16px;
-    font-family: "Roboto Mono", monospace;
-    font-size: 14px;
+    font-family: "Source Serif 4", serif;
+    font-size: 15px;
     text-align: right;
 }
 
@@ -157,8 +158,8 @@
     border: 1px solid #000;
     border-radius: 4px;
     color: #000;
-    font-family: "Roboto Mono", monospace;
-    font-size: 12px;
+    font-family: "Source Serif 4", serif;
+    font-size: 13px;
     font-weight: 600;
     text-align: right;
     padding: 2px 6px;
@@ -170,6 +171,8 @@
     background-color: #d8d6cb;
     border-color: #999;
     color: #555;
+    text-align: center;
+    padding: 2px 0;
 }
 
 .stats-sync-note {
@@ -177,6 +180,12 @@
     color: #555;
     margin: 0 0 12px;
     text-align: center;
+}
+
+.stats-modal .MuiButton-root.MuiButton-outlined {
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
 }
 
 @media (max-width: 480px) {
