@@ -2,9 +2,11 @@ import './WinScreen.css';
 import '../shared/types';
 import confetti from 'canvas-confetti';
 import { Button } from '@mui/material';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { END_CAUSES } from '../shared/types';
 import { useGame } from '../shared/GameContext';
+import { getMerriamWebsterUrl, getWordPartsOfSpeech } from '../shared/wordInfo';
+import { renderRedactedDefinition } from './Definition';
 import Login from './Login';
 import Stats from './Stats';
 
@@ -17,6 +19,7 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
         winScreenVisible,
         endCause,
         word,
+        definition,
         winScreenText,
         guesses,
         auth,
@@ -29,6 +32,13 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
         setArchiveModalOpen,
         restartGame,
     } = useGame();
+
+    const [showDefinitions, setShowDefinitions] = useState(false);
+    const partsOfSpeech = getWordPartsOfSpeech(word);
+
+    useEffect(() => {
+        setShowDefinitions(false);
+    }, [winScreenVisible, word]);
 
     useEffect(() => {
         if (!winScreenVisible || endCause !== END_CAUSES.CORRECT) return;
@@ -90,6 +100,46 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
             {(endCause === END_CAUSES.ALREADY_DONE) && <h2 className='hidden-word'>{word}</h2>}
             {(endCause === END_CAUSES.CORRECT) && <h2 id="guess-string">solved in {guesses.length}</h2>}
             {!customGame && !isArchiveGame && <Stats />}
+            {definition.length > 0 && definition[0] !== '' && (
+                <div className="win-definitions-section">
+                    <button
+                        type="button"
+                        className="win-definitions-toggle"
+                        onClick={() => setShowDefinitions((prev) => !prev)}
+                        aria-expanded={showDefinitions}
+                    >
+                        {showDefinitions ? 'hide all definitions' : 'view all definitions'}
+                    </button>
+                    {showDefinitions && (
+                        <div className="win-definitions-card">
+                            {partsOfSpeech.length > 0 && (
+                                <div className="win-definitions-pos">
+                                    {partsOfSpeech.map((pos) => (
+                                        <span key={pos} className="word-pos-pill">
+                                            {pos}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+                            <ol className="win-definitions-list">
+                                {definition.map((def, i) => (
+                                    <li key={i}>{renderRedactedDefinition(def)}</li>
+                                ))}
+                            </ol>
+                            {word && (
+                                <a
+                                    className="win-dictionary-link"
+                                    href={getMerriamWebsterUrl(word)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    view "{word}" on Merriam-Webster ↗
+                                </a>
+                            )}
+                        </div>
+                    )}
+                </div>
+            )}
             <div className="win-screen-actions">
                 <Button variant="outlined" onClick={() => setStatsModalOpen(true)}>stats</Button>
                 <Button variant="outlined" onClick={() => setArchiveModalOpen(true)}>archive</Button>

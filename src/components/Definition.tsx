@@ -1,6 +1,20 @@
 import './Definition.css';
 import { useGame } from '../shared/GameContext';
-import { getWordPartsOfSpeech } from '../shared/wordInfo';
+import { getWordPartsOfSpeech, splitRedactedText } from '../shared/wordInfo';
+
+export function renderRedactedDefinition(text: string) {
+    return splitRedactedText(text).map((segment, index) =>
+        segment.redacted ? (
+            <span
+                key={index}
+                className='redacted-bar'
+                aria-label='redacted word'
+            />
+        ) : (
+            <span key={index}>{segment.text}</span>
+        )
+    );
+}
 
 export default function DefinitionContainer() {
     const { definition, guesses, word } = useGame();
@@ -25,7 +39,7 @@ export default function DefinitionContainer() {
                         key={i}
                         className={isBlurred ? 'blurred' : ''}
                     >
-                        <mark>{d}</mark>
+                        <mark>{renderRedactedDefinition(d)}</mark>
                     </h1>
                 );
             })}

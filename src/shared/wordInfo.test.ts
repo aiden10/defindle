@@ -1,7 +1,24 @@
-import { getWordPartsOfSpeech } from './wordInfo';
+import { getMerriamWebsterUrl, getWordPartsOfSpeech, splitRedactedText } from './wordInfo';
 import customGameKeys from '../resources/custom_game_keys.json';
 
 describe('wordInfo', () => {
+    it('splits redacted tokens cleanly while preserving surrounding text', () => {
+        expect(splitRedactedText('no redactions here')).toEqual([
+            { text: 'no redactions here', redacted: false }
+        ]);
+        expect(splitRedactedText('self-<REDACTED> and <REDACTED>')).toEqual([
+            { text: 'self-', redacted: false },
+            { text: '<REDACTED>', redacted: true },
+            { text: ' and ', redacted: false },
+            { text: '<REDACTED>', redacted: true }
+        ]);
+        expect(splitRedactedText('')).toEqual([]);
+    });
+
+    it('builds Merriam-Webster dictionary URLs', () => {
+        expect(getMerriamWebsterUrl('Species')).toBe('https://www.merriam-webster.com/dictionary/species');
+        expect(getMerriamWebsterUrl('fresh-water')).toBe('https://www.merriam-webster.com/dictionary/fresh-water');
+    });
     it('returns expanded part-of-speech labels for known words', () => {
         expect(getWordPartsOfSpeech('species')).toEqual(['noun']);
         expect(getWordPartsOfSpeech('Species')).toEqual(['noun']);
