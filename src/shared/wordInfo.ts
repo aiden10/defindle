@@ -1,13 +1,20 @@
 import wordPosData from '../resources/word_pos.json';
 
-const POS_LABELS: Record<string, string> = {
-    n: 'noun',
-    v: 'verb',
-    a: 'adjective',
-    r: 'adverb',
-    p: 'preposition',
-    c: 'conjunction',
-    pr: 'pronoun'
+export interface PartOfSpeechEntry {
+    short: string;
+    full: string;
+    prefix: string;
+    rest: string;
+}
+
+const POS_ENTRIES: Record<string, PartOfSpeechEntry> = {
+    n: { short: 'n.', full: 'noun', prefix: 'n', rest: 'oun' },
+    v: { short: 'v.', full: 'verb', prefix: 'v', rest: 'erb' },
+    a: { short: 'adj.', full: 'adjective', prefix: 'adj', rest: 'ective' },
+    r: { short: 'adv.', full: 'adverb', prefix: 'adv', rest: 'erb' },
+    p: { short: 'prep.', full: 'preposition', prefix: 'prep', rest: 'osition' },
+    c: { short: 'conj.', full: 'conjunction', prefix: 'conj', rest: 'unction' },
+    pr: { short: 'pron.', full: 'pronoun', prefix: 'pron', rest: 'oun' }
 };
 
 const posLookup = wordPosData as Record<string, string[]>;
@@ -38,13 +45,20 @@ export function getMerriamWebsterUrl(word: string): string {
 }
 
 /**
- * Returns the parts of speech (most common first) for a playable word.
+ * Returns dictionary shorthand + full part-of-speech entries (most common first).
  */
-export function getWordPartsOfSpeech(word: string): string[] {
+export function getWordPartOfSpeechEntries(word: string): PartOfSpeechEntry[] {
     if (!word) return [];
     const codes = posLookup[word.toLowerCase()];
     if (!codes) return [];
     return codes
-        .map((code) => POS_LABELS[code])
-        .filter((label): label is string => Boolean(label));
+        .map((code) => POS_ENTRIES[code])
+        .filter((entry): entry is PartOfSpeechEntry => Boolean(entry));
+}
+
+/**
+ * Returns the parts of speech (most common first) for a playable word.
+ */
+export function getWordPartsOfSpeech(word: string): string[] {
+    return getWordPartOfSpeechEntries(word).map((entry) => entry.full);
 }

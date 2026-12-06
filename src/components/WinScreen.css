@@ -139,10 +139,17 @@
 }
 
 .win-definitions-pos {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
+  align-items: baseline;
+  font-family: "Source Serif 4", serif;
+  font-style: italic;
+  font-size: 15px;
+  color: #666;
+  margin: 0 0 8px;
+  width: fit-content;
+  cursor: default;
+  transition: color 0.5s ease;
 }
 
 .win-definitions-list {

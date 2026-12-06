@@ -1,6 +1,7 @@
+import { Fragment } from 'react';
 import './Definition.css';
 import { useGame } from '../shared/GameContext';
-import { getWordPartsOfSpeech, splitRedactedText } from '../shared/wordInfo';
+import { getWordPartOfSpeechEntries, PartOfSpeechEntry, splitRedactedText } from '../shared/wordInfo';
 
 export function renderRedactedDefinition(text: string) {
     return splitRedactedText(text).map((segment, index) =>
@@ -16,22 +17,42 @@ export function renderRedactedDefinition(text: string) {
     );
 }
 
+export function PartOfSpeechLine({
+    entries,
+    className = 'word-pos-bar'
+}: {
+    entries: PartOfSpeechEntry[];
+    className?: string;
+}) {
+    if (entries.length === 0) return null;
+
+    return (
+        <p
+            className={className}
+            aria-label={entries.map((entry) => entry.full).join(' / ')}
+        >
+            {entries.map((entry, index) => (
+                <Fragment key={entry.full}>
+                    {index > 0 && <span className='word-pos-sep'>/</span>}
+                    <span className='word-pos-item'>
+                        <span>{entry.prefix}</span>
+                        <span className='word-pos-dot'>.</span>
+                        <span className='word-pos-rest'>{entry.rest}</span>
+                    </span>
+                </Fragment>
+            ))}
+        </p>
+    );
+}
+
 export default function DefinitionContainer() {
     const { definition, guesses, word } = useGame();
     const numToShow = Math.min(1 + guesses.length * 1, definition.length);
-    const partsOfSpeech = getWordPartsOfSpeech(word);
+    const posEntries = getWordPartOfSpeechEntries(word);
 
     return (
         <div id='definition-container'>
-            {partsOfSpeech.length > 0 && (
-                <div className='word-pos-bar' aria-label='Part of speech'>
-                    {partsOfSpeech.map((pos) => (
-                        <span key={pos} className='word-pos-pill'>
-                            {pos}
-                        </span>
-                    ))}
-                </div>
-            )}
+            <PartOfSpeechLine entries={posEntries} />
             {definition.map((d, i) => {
                 const isBlurred = i >= numToShow;
                 return (

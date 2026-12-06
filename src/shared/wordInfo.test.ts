@@ -1,7 +1,21 @@
-import { getMerriamWebsterUrl, getWordPartsOfSpeech, splitRedactedText } from './wordInfo';
+import { getMerriamWebsterUrl, getWordPartOfSpeechEntries, getWordPartsOfSpeech, splitRedactedText } from './wordInfo';
 import customGameKeys from '../resources/custom_game_keys.json';
 
 describe('wordInfo', () => {
+    it('returns dictionary shorthand and full part-of-speech entries', () => {
+        expect(getWordPartOfSpeechEntries('species')).toEqual([
+            { short: 'n.', full: 'noun', prefix: 'n', rest: 'oun' }
+        ]);
+        expect(getWordPartOfSpeechEntries('fresh-water')).toEqual([
+            { short: 'adj.', full: 'adjective', prefix: 'adj', rest: 'ective' }
+        ]);
+        expect(getWordPartOfSpeechEntries('without')[0]).toEqual({
+            short: 'prep.',
+            full: 'preposition',
+            prefix: 'prep',
+            rest: 'osition'
+        });
+    });
     it('splits redacted tokens cleanly while preserving surrounding text', () => {
         expect(splitRedactedText('no redactions here')).toEqual([
             { text: 'no redactions here', redacted: false }

@@ -5,8 +5,8 @@ import { Button } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { END_CAUSES } from '../shared/types';
 import { useGame } from '../shared/GameContext';
-import { getMerriamWebsterUrl, getWordPartsOfSpeech } from '../shared/wordInfo';
-import { renderRedactedDefinition } from './Definition';
+import { getMerriamWebsterUrl, getWordPartOfSpeechEntries } from '../shared/wordInfo';
+import { PartOfSpeechLine, renderRedactedDefinition } from './Definition';
 import Login from './Login';
 import Stats from './Stats';
 
@@ -34,7 +34,7 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
     } = useGame();
 
     const [showDefinitions, setShowDefinitions] = useState(false);
-    const partsOfSpeech = getWordPartsOfSpeech(word);
+    const posEntries = getWordPartOfSpeechEntries(word);
 
     useEffect(() => {
         setShowDefinitions(false);
@@ -112,15 +112,7 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
                     </button>
                     {showDefinitions && (
                         <div className="win-definitions-card">
-                            {partsOfSpeech.length > 0 && (
-                                <div className="win-definitions-pos">
-                                    {partsOfSpeech.map((pos) => (
-                                        <span key={pos} className="word-pos-pill">
-                                            {pos}
-                                        </span>
-                                    ))}
-                                </div>
-                            )}
+                            <PartOfSpeechLine entries={posEntries} className="win-definitions-pos" />
                             <ol className="win-definitions-list">
                                 {definition.map((def, i) => (
                                     <li key={i}>{renderRedactedDefinition(def)}</li>
