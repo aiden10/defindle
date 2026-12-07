@@ -84,10 +84,66 @@ body {
 }
 
 #input-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.primary-buttons-row {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+}
+
+.primary-buttons-row .MuiButton-root.MuiButton-outlined {
+  margin: 0;
+}
+
+.primary-buttons-row .guess-button {
+  flex: 1;
+}
+
+.mobile-menu-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mobile-menu-chevron {
+  transition: transform 0.25s ease;
+}
+
+.mobile-menu-chevron.open {
+  transform: rotate(180deg);
+}
+
+.secondary-buttons-wrap {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease, opacity 0.2s ease;
+}
+
+.secondary-buttons-wrap.open {
+  max-height: 240px;
+  opacity: 1;
+}
+
+.secondary-buttons {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 2px;
-  margin-top: 4px;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.secondary-buttons .MuiButton-root.MuiButton-outlined {
+  margin: 0;
+}
+
+.secondary-buttons > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 @media (min-width: 768px) {
@@ -96,7 +152,28 @@ body {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 8px;
+    margin-top: 4px;
     padding: 0;
+  }
+
+  .primary-buttons-row,
+  .secondary-buttons-wrap,
+  .secondary-buttons {
+    display: contents;
+  }
+
+  .primary-buttons-row .MuiButton-root.MuiButton-outlined,
+  .secondary-buttons .MuiButton-root.MuiButton-outlined {
+    margin: 5px;
+    margin-top: 10px;
+  }
+
+  .primary-buttons-row .guess-button {
+    flex: initial;
+  }
+
+  .mobile-menu-toggle {
+    display: none !important;
   }
 
   #inputs {

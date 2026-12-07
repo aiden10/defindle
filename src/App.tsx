@@ -72,6 +72,7 @@ export default function MyApp() {
   } = useGame();
 
   const [route, setRoute] = useState<RouteState>(() => parseRouteFromLocation());
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const onPopState = () => {
@@ -211,19 +212,80 @@ export default function MyApp() {
         <Guesses />
         <WordInput />
         <div id='input-buttons'>
-          <Button variant="outlined" onClick={handleGuess}>guess</Button>
-          <Button variant="outlined" onClick={handleGiveUp}>give up?</Button>
-          <Button variant="outlined" onClick={() => setStatsModalOpen(true)}>stats</Button>
-          <Button variant="outlined" onClick={() => setArchiveModalOpen(true)}>archive</Button>
-          <Button variant="outlined" onClick={() => setModalOpen(true)}>custom game</Button>
-          {
-            auth.user && <Button variant='outlined'
-              onClick={() => {
-                localStorage.removeItem("authToken");
-                window.location.reload();
-              }}>sign out</Button>
-          }
-          {!auth.user && !auth.loading && <Login />}
+          <div className='primary-buttons-row'>
+            <Button variant="outlined" className="guess-button" onClick={handleGuess}>guess</Button>
+            <Button
+              variant="outlined"
+              className="mobile-menu-toggle"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="secondary-action-buttons"
+            >
+              {mobileMenuOpen ? 'less' : 'more'}
+              <svg
+                className={`mobile-menu-chevron${mobileMenuOpen ? ' open' : ''}`}
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Button>
+          </div>
+          <div
+            id="secondary-action-buttons"
+            className={`secondary-buttons-wrap${mobileMenuOpen ? ' open' : ''}`}
+          >
+            <div className='secondary-buttons'>
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleGiveUp();
+                }}
+              >
+                give up?
+              </Button>
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setStatsModalOpen(true);
+                }}
+              >
+                stats
+              </Button>
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setArchiveModalOpen(true);
+                }}
+              >
+                archive
+              </Button>
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setModalOpen(true);
+                }}
+              >
+                custom game
+              </Button>
+              {
+                auth.user && <Button variant='outlined'
+                  onClick={() => {
+                    localStorage.removeItem("authToken");
+                    window.location.reload();
+                  }}>sign out</Button>
+              }
+              {!auth.user && !auth.loading && <Login />}
+            </div>
+          </div>
         </div>
       </div>
       <a href="https://github.com/aiden10/defindle/" target='_blank' rel="noreferrer">
