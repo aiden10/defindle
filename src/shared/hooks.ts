@@ -194,7 +194,8 @@ export function useUpdateStats(onStatsSynced?: (stats: PlayerStats) => void) {
             date: result.date,
             outcome: result.outcome,
             incorrect_guesses: result.incorrectGuesses,
-            total_guesses: result.totalGuesses
+            total_guesses: result.totalGuesses,
+            guessed_words: result.guessedWords ?? []
           }
         })
       });

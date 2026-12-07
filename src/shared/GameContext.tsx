@@ -99,7 +99,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const recordCompletedGame = useCallback((
         outcome: DailyOutcome,
         incorrectCount: number,
-        totalGuesses: number
+        totalGuesses: number,
+        guessedWords: string[]
     ) => {
         if (customGame) return;
 
@@ -118,7 +119,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             date: effectiveDate,
             outcome,
             incorrectGuesses: incorrectCount,
-            totalGuesses
+            totalGuesses,
+            guessedWords
         };
 
         setDailyCompleted(true);
@@ -150,7 +152,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (!customGame && !isArchiveGame && !isReplay) {
             saveDailyGameState({ word, guesses, completed: true });
         }
-        recordCompletedGame('give_up', guesses.length, guesses.length);
+        recordCompletedGame('give_up', guesses.length, guesses.length, guesses);
     }, [word, guesses, customGame, isArchiveGame, isReplay, recordCompletedGame]);
 
     const handleGuess = useCallback(() => {
@@ -196,7 +198,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 }
                 setEndCause(END_CAUSES.INCORRECT_GUESSES);
                 setWinScreenVisible(true);
-                recordCompletedGame('incorrect_guesses', updatedGuesses.length, updatedGuesses.length);
+                recordCompletedGame('incorrect_guesses', updatedGuesses.length, updatedGuesses.length, updatedGuesses);
             }
             return;
         }
@@ -209,7 +211,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setWinScreenText(`Congratulations, the word was ${word}`);
         setEndCause(END_CAUSES.CORRECT);
         setWinScreenVisible(true);
-        recordCompletedGame('correct', guesses.length, updatedGuesses.length);
+        recordCompletedGame('correct', guesses.length, updatedGuesses.length, updatedGuesses);
     }, [word, guesses, customGame, isArchiveGame, isReplay, recordCompletedGame]);
 
     useEffect(() => {

@@ -17,7 +17,8 @@ export function createEmptyStats(): PlayerStats {
         correctGuesses: 0,
         daysPlayed: 0,
         lastPlayedDate: null,
-        guessDistribution: createEmptyGuessDistribution()
+        guessDistribution: createEmptyGuessDistribution(),
+        guessCounts: {}
     };
 }
 
@@ -43,6 +44,29 @@ function normalizeGuessDistribution(raw: unknown): GuessDistribution {
         }
     });
     return base;
+}
+
+function normalizeGuessCounts(raw: unknown): Record<string, number> {
+    if (!raw || typeof raw !== 'object') return {};
+    const counts: Record<string, number> = {};
+    for (const [word, val] of Object.entries(raw as Record<string, unknown>)) {
+        const cleaned = word.trim().toLowerCase().slice(0, 32);
+        if (cleaned && typeof val === 'number' && Number.isFinite(val) && val > 0) {
+            counts[cleaned] = Math.floor(val);
+        }
+    }
+    return counts;
+}
+
+export function getTopGuessedWords(
+    guessCounts: Record<string, number>,
+    limit: number = 5
+): Array<{ word: string; count: number }> {
+    return Object.entries(guessCounts)
+        .filter(([, count]) => count > 0)
+        .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]))
+        .slice(0, limit)
+        .map(([word, count]) => ({ word, count }));
 }
 
 /**
@@ -79,7 +103,8 @@ export function normalizeStatsPayload(raw: unknown, todayDate: string = getUtcDa
         correctGuesses: readNum('correctGuesses', 'correct_guesses'),
         daysPlayed: readNum('daysPlayed', 'days_played'),
         lastPlayedDate,
-        guessDistribution: normalizeGuessDistribution(obj.guessDistribution ?? obj.guess_distribution)
+        guessDistribution: normalizeGuessDistribution(obj.guessDistribution ?? obj.guess_distribution),
+        guessCounts: normalizeGuessCounts(obj.guessCounts ?? obj.guess_counts)
     };
 }
 
@@ -129,6 +154,16 @@ export function applyDailyResultToStats(
         nextDistribution[key] = (nextDistribution[key] || 0) + 1;
     }
 
+    const nextGuessCounts: Record<string, number> = { ...existing.guessCounts };
+    if (Array.isArray(result.guessedWords)) {
+        for (const rawWord of result.guessedWords.slice(0, 6)) {
+            const cleaned = rawWord.trim().toLowerCase().slice(0, 32);
+            if (cleaned) {
+                nextGuessCounts[cleaned] = (nextGuessCounts[cleaned] || 0) + 1;
+            }
+        }
+    }
+
     const updatedStats: PlayerStats = {
         currentStreak: newStreak,
         maxStreak: Math.max(existing.maxStreak, newStreak),
@@ -138,7 +173,8 @@ export function applyDailyResultToStats(
         correctGuesses: existing.correctGuesses + (result.outcome === 'correct' ? 1 : 0),
         daysPlayed: existing.daysPlayed + 1,
         lastPlayedDate: result.date,
-        guessDistribution: nextDistribution
+        guessDistribution: nextDistribution,
+        guessCounts: nextGuessCounts
     };
 
     return { stats: updatedStats, updated: true };

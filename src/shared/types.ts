@@ -29,6 +29,7 @@ export interface PlayerStats {
     daysPlayed: number;
     lastPlayedDate: string | null;
     guessDistribution: GuessDistribution;
+    guessCounts: Record<string, number>;
 }
 
 export interface DailyGameResult {
@@ -36,6 +37,7 @@ export interface DailyGameResult {
     outcome: DailyOutcome;
     incorrectGuesses: number;
     totalGuesses: number;
+    guessedWords?: string[];
 }
 
 export interface ArchiveCompletion {

@@ -121,7 +121,13 @@ class StatsLambdaTest(unittest.TestCase):
 
         stats, updated, reason = update_stats.apply_daily_result(
             {},
-            {"date": "2026-12-04", "outcome": "correct", "incorrect_guesses": 1, "total_guesses": 2},
+            {
+                "date": "2026-12-04",
+                "outcome": "correct",
+                "incorrect_guesses": 1,
+                "total_guesses": 2,
+                "guessed_words": ["Water", "species"],
+            },
             today_date=day1,
         )
         self.assertTrue(updated)
@@ -131,11 +137,18 @@ class StatsLambdaTest(unittest.TestCase):
         self.assertEqual(stats["days_played"], 1)
         self.assertEqual(stats["completed_games"], 1)
         self.assertEqual(stats["guess_distribution"]["2"], 1)
+        self.assertEqual(stats["guess_counts"], {"water": 1, "species": 1})
 
         # Replay on same day is rejected without mutating stats.
         same_day, updated_again, reason_again = update_stats.apply_daily_result(
             stats,
-            {"date": "2026-12-04", "outcome": "correct", "incorrect_guesses": 0, "total_guesses": 1},
+            {
+                "date": "2026-12-04",
+                "outcome": "correct",
+                "incorrect_guesses": 0,
+                "total_guesses": 1,
+                "guessed_words": ["water"],
+            },
             today_date=day1,
         )
         self.assertFalse(updated_again)
@@ -145,13 +158,20 @@ class StatsLambdaTest(unittest.TestCase):
         # Consecutive day win increments streak.
         day2_stats, updated_day2, _ = update_stats.apply_daily_result(
             stats,
-            {"date": "2026-12-05", "outcome": "correct", "incorrect_guesses": 0, "total_guesses": 1},
+            {
+                "date": "2026-12-05",
+                "outcome": "correct",
+                "incorrect_guesses": 0,
+                "total_guesses": 1,
+                "guessed_words": ["water"],
+            },
             today_date=day2,
         )
         self.assertTrue(updated_day2)
         self.assertEqual(day2_stats["current_streak"], 2)
         self.assertEqual(day2_stats["max_streak"], 2)
         self.assertEqual(day2_stats["days_played"], 2)
+        self.assertEqual(day2_stats["guess_counts"]["water"], 2)
 
         # Archive date on day2 does not affect daily stats.
         _, updated_archive, reason_archive = update_stats.apply_daily_result(

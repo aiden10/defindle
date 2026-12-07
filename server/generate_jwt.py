@@ -77,7 +77,8 @@ def lambda_handler(event, context):
                             "4": 0,
                             "5": 0,
                             "6": 0
-                        }
+                        },
+                        "guess_counts": {}
                     }
                 }
             )

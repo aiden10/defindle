@@ -50,6 +50,18 @@ def format_user_stats(raw_stats, today_date=None):
     raw_dist = raw.get("guess_distribution") or {}
     guess_distribution = {str(i): int(raw_dist.get(str(i), 0)) for i in range(1, MAX_GUESSES + 1)}
 
+    raw_counts = raw.get("guess_counts") or {}
+    guess_counts = {}
+    if isinstance(raw_counts, dict):
+        for word, count in raw_counts.items():
+            if isinstance(word, str) and word.strip():
+                try:
+                    val = int(count)
+                except (TypeError, ValueError):
+                    continue
+                if val > 0:
+                    guess_counts[word.strip().lower()[:32]] = val
+
     return {
         "current_streak": current_streak,
         "max_streak": max(int(raw.get("max_streak", stored_streak)), stored_streak),
@@ -60,6 +72,7 @@ def format_user_stats(raw_stats, today_date=None):
         "days_played": int(raw.get("days_played", 0)),
         "last_played_date": last_played_date,
         "guess_distribution": guess_distribution,
+        "guess_counts": guess_counts,
     }
 
 

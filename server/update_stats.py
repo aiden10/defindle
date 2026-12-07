@@ -15,6 +15,7 @@ headers = {
 
 VALID_OUTCOMES = {"correct", "incorrect_guesses", "give_up"}
 MAX_GUESSES = 6
+MAX_TRACKED_WORDS = 50
 
 
 def convert_decimals(obj):
@@ -30,6 +31,21 @@ def convert_decimals(obj):
 
 def default_guess_distribution():
     return {str(i): 0 for i in range(1, MAX_GUESSES + 1)}
+
+
+def normalize_guess_counts(raw_counts):
+    if not isinstance(raw_counts, dict):
+        return {}
+    cleaned = {}
+    for word, count in raw_counts.items():
+        if isinstance(word, str) and word.strip():
+            try:
+                val = int(count)
+            except (TypeError, ValueError):
+                continue
+            if val > 0:
+                cleaned[word.strip().lower()[:32]] = val
+    return cleaned
 
 
 def normalize_stats(raw_stats):
@@ -50,6 +66,7 @@ def normalize_stats(raw_stats):
         "days_played": int(raw.get("days_played", 0)),
         "last_played_date": raw.get("last_played_date"),
         "guess_distribution": dist,
+        "guess_counts": normalize_guess_counts(raw.get("guess_counts")),
     }
 
 
@@ -104,6 +121,18 @@ def apply_daily_result(existing_stats, result, today_date=None):
         bucket = str(total_guesses)
         new_dist[bucket] = new_dist.get(bucket, 0) + 1
 
+    new_guess_counts = dict(stats["guess_counts"])
+    raw_words = result.get("guessed_words")
+    if isinstance(raw_words, list):
+        for raw_word in raw_words[:MAX_GUESSES]:
+            if isinstance(raw_word, str):
+                cleaned_word = raw_word.strip().lower()[:32]
+                if cleaned_word:
+                    new_guess_counts[cleaned_word] = new_guess_counts.get(cleaned_word, 0) + 1
+    if len(new_guess_counts) > MAX_TRACKED_WORDS:
+        top_items = sorted(new_guess_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:MAX_TRACKED_WORDS]
+        new_guess_counts = dict(top_items)
+
     updated = {
         "current_streak": new_streak,
         "max_streak": max(stats["max_streak"], new_streak),
@@ -114,6 +143,7 @@ def apply_daily_result(existing_stats, result, today_date=None):
         "days_played": stats["days_played"] + 1,
         "last_played_date": today_str,
         "guess_distribution": new_dist,
+        "guess_counts": new_guess_counts,
     }
     return updated, True, None
 

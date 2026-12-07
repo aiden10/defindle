@@ -1,6 +1,7 @@
 import {
     applyDailyResultToStats,
     createEmptyStats,
+    getTopGuessedWords,
     loadArchiveCompletions,
     loadLocalStats,
     normalizeStatsPayload,
@@ -133,5 +134,29 @@ describe('statsStorage', () => {
         expect(loadArchiveCompletions()).toEqual({
             '2026-11-30': { outcome: 'correct', guesses: 4 }
         });
+    });
+
+    it('tracks guessed word frequencies and ranks most guessed words', () => {
+        const day1 = applyDailyResultToStats(createEmptyStats(), {
+            date: '2026-12-04',
+            outcome: 'correct',
+            incorrectGuesses: 1,
+            totalGuesses: 2,
+            guessedWords: ['Water', 'species']
+        }).stats;
+
+        const day2 = applyDailyResultToStats(day1, {
+            date: '2026-12-05',
+            outcome: 'correct',
+            incorrectGuesses: 1,
+            totalGuesses: 2,
+            guessedWords: ['water', 'light']
+        }).stats;
+
+        expect(getTopGuessedWords(day2.guessCounts, 3)).toEqual([
+            { word: 'water', count: 2 },
+            { word: 'light', count: 1 },
+            { word: 'species', count: 1 }
+        ]);
     });
 });

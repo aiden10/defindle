@@ -8,23 +8,13 @@ export default function Stats() {
         : 0;
 
     return (
-        <div className="stats-summary-strip" aria-label="Daily stats summary">
-            <div className="stats-summary-item">
-                <span className="stats-summary-value">{stats.daysPlayed}</span>
-                <span className="stats-summary-label">days played</span>
-            </div>
-            <div className="stats-summary-item">
-                <span className="stats-summary-value">{winRate}%</span>
-                <span className="stats-summary-label">win rate</span>
-            </div>
-            <div className="stats-summary-item">
-                <span className="stats-summary-value">{stats.currentStreak}</span>
-                <span className="stats-summary-label">streak</span>
-            </div>
-            <div className="stats-summary-item">
-                <span className="stats-summary-value">{stats.maxStreak}</span>
-                <span className="stats-summary-label">max streak</span>
-            </div>
-        </div>
+        <p className="stats-citation-strip" aria-label="Daily stats summary">
+            <em>record:</em>{' '}
+            <b>{winRate}%</b> solved
+            <span className="stats-citation-sep">/</span>
+            <b>{stats.currentStreak}</b> streak <em>(best {stats.maxStreak})</em>
+            <span className="stats-citation-sep">/</span>
+            <b>{stats.daysPlayed}</b> {stats.daysPlayed === 1 ? 'day' : 'days'} played
+        </p>
     );
 }
