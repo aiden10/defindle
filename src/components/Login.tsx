@@ -47,6 +47,9 @@ export default function Login() {
         body: JSON.stringify({ token: idToken }),
       });
       const data = await res.json();
+      if (!res.ok || !data.token) {
+        throw new Error(data.error || `Login failed (${res.status})`);
+      }
       localStorage.setItem("authToken", data.token);
       window.location.reload();
 

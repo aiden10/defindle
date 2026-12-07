@@ -1,13 +1,11 @@
 import json
-import jwt
-from google.auth.transport import requests as grequests
-from google.oauth2 import id_token
 import os
 import time
 import boto3
+import jwt
+from google.auth.transport import requests as grequests
+from google.oauth2 import id_token
 
-JWT_SECRET = os.environ["JWT_SECRET"]
-GOOGLE_CLIENT_ID = os.environ["GOOGLE_CLIENT_ID"]
 headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -15,22 +13,30 @@ headers = {
     "Access-Control-Allow-Headers": "Content-Type"
 }
 
+google_request = grequests.Request()
+dynamo = boto3.resource("dynamodb")
+table = dynamo.Table("defindle-users")
+
+
 def lambda_handler(event, context):
-    if event["requestContext"]["http"]["method"] == "OPTIONS":
+    method = event.get("requestContext", {}).get("http", {}).get("method") or event.get("httpMethod")
+    if method == "OPTIONS":
         return {
             "statusCode": 200,
             "headers": headers,
             "body": ""
         }
-    
-    body = json.loads(event["body"])
+
+    jwt_secret = os.environ["JWT_SECRET"]
+    google_client_id = os.environ["GOOGLE_CLIENT_ID"]
+    body = json.loads(event.get("body") or "{}")
     token = body.get("token")
 
     try:
         idinfo = id_token.verify_oauth2_token(
             token,
-            grequests.Request(),
-            GOOGLE_CLIENT_ID
+            google_request,
+            google_client_id
         )
 
         user_id = idinfo["sub"]
@@ -41,13 +47,10 @@ def lambda_handler(event, context):
             "email": email,
             "iat": int(time.time()),
         }
-        app_token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+        app_token = jwt.encode(payload, jwt_secret, algorithm="HS256")
 
-        dynamo = boto3.resource("dynamodb")
-        table = dynamo.Table("defindle-users")
-        
         response = table.get_item(Key={"id": user_id})
-        
+
         if "Item" in response:
             table.update_item(
                 Key={"id": user_id},
