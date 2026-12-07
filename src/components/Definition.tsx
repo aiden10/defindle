@@ -46,13 +46,22 @@ export function PartOfSpeechLine({
 }
 
 export default function DefinitionContainer() {
-    const { definition, guesses, word } = useGame();
+    const { definition, examples, guesses, word } = useGame();
     const numToShow = Math.min(1 + guesses.length * 1, definition.length);
     const posEntries = getWordPartOfSpeechEntries(word);
 
     return (
         <div id='definition-container'>
             <PartOfSpeechLine entries={posEntries} />
+            {examples.length > 0 && (
+                <div className='word-examples-block' aria-label='Example sentences'>
+                    {examples.map((ex, i) => (
+                        <p key={i} className='word-example-line'>
+                            &ldquo;{renderRedactedDefinition(ex)}&rdquo;
+                        </p>
+                    ))}
+                </div>
+            )}
             {definition.map((d, i) => {
                 const isBlurred = i >= numToShow;
                 return (

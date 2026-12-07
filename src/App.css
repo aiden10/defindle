@@ -18,7 +18,8 @@ body {
     font-family: "Source Serif 4", serif;
     display: flex;
     flex-direction: column;
-    margin-left: 1vw;
+    margin-left: 16px;
+    margin-right: 16px;
     gap: 10px;
     width: fit-content;
 }
@@ -79,7 +80,7 @@ body {
 #inputs {
     flex-shrink: 0;
     position: relative;
-    padding: 8px 5% 1.5vh;
+    padding: 10px 16px 2vh;
     z-index: 10;
 }
 
@@ -147,6 +148,11 @@ body {
 }
 
 @media (min-width: 768px) {
+  #top-info {
+    margin-left: 1vw;
+    margin-right: 1vw;
+  }
+
   #input-buttons {
     display: flex;
     flex-direction: row;

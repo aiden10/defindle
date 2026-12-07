@@ -2,12 +2,13 @@
 #guesses-container {
     display: flex;
     flex-direction: row;
-    gap: 1%;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-bottom: 10px;
 }
 
 .guess {
-    margin-bottom: 0.5%;
-    margin-left: 1vh;
+    margin: 0;
     font-size: 14px;
     opacity: 25%;
     user-select: none;
@@ -16,6 +17,17 @@
 
 .guess:hover {
     color: #a8a86b;
-    opacity:75%;
+    opacity: 75%;
     transition: color 0.3s, opacity 0.3s;
+}
+
+@media (min-width: 768px) {
+    #guesses-container {
+        gap: 1%;
+        margin-bottom: 4px;
+    }
+
+    .guess {
+        margin-left: 1vh;
+    }
 }

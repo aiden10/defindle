@@ -92,12 +92,19 @@ class DailyLambdaTest(unittest.TestCase):
         def fake_read(key):
             if key == "all_definitions.json":
                 return defs
+            if key == "examples.json":
+                return {
+                    "species": ["a <REDACTED> of molecule"],
+                    "practice": ["it is their <REDACTED>"],
+                    "measure": ["strong <REDACTED> were taken"],
+                }
             raise FileNotFoundError(key)
 
         def fake_write(key, data):
             writes.append((key, data))
 
         today = datetime.date(2026, 12, 5)
+        daily._EXAMPLES_CACHE = None
         with patch.object(daily, "s3_read_json", side_effect=fake_read), patch.object(
             daily, "s3_write_json", side_effect=fake_write
         ):
@@ -105,11 +112,13 @@ class DailyLambdaTest(unittest.TestCase):
             self.assertEqual(archive_res["date"], "2026-12-01")
             self.assertEqual(archive_res["today"], "2026-12-05")
             self.assertTrue(archive_res["isArchive"])
+            self.assertEqual(len(archive_res["examples"]), 1)
             self.assertEqual(writes, [])
 
             today_res = daily.get_daily_word(requested_date=None, today_date=today)
             self.assertEqual(today_res["date"], "2026-12-05")
             self.assertFalse(today_res["isArchive"])
+            self.assertEqual(len(today_res["examples"]), 1)
             self.assertEqual(len(writes), 1)
             self.assertEqual(writes[0][0], "cache.json")
 

@@ -49,6 +49,7 @@ export default function MyApp() {
   const {
     setWord,
     setDefinition,
+    setExamples,
     setEndCause,
     setWinScreenVisible,
     setToastHeading,
@@ -116,6 +117,7 @@ export default function MyApp() {
     if (loading || !data) return;
 
     setDefinition(data.definition);
+    setExamples(data.examples || []);
     setWord(data.word);
 
     if (isCustomGame) {
@@ -157,6 +159,7 @@ export default function MyApp() {
     loading,
     isCustomGame,
     setDefinition,
+    setExamples,
     setWord,
     setEndCause,
     setWinScreenVisible,

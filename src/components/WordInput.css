@@ -1,12 +1,14 @@
 
-.MuiAutocomplete-root .MuiInputBase-root {
+.MuiAutocomplete-root .MuiInputBase-root,
+.word-text-input .MuiInputBase-root {
     background-color: #f5f5f5;
     border-radius: 8px;
     width: 100%;
   }
   
 
-  .MuiAutocomplete-root .MuiInputBase-input {
+  .MuiAutocomplete-root .MuiInputBase-input,
+  .word-text-input .MuiInputBase-input {
     color: #333;
     font-size: 16px;
     padding: 12px 14px;
@@ -18,7 +20,8 @@
   }
   
 
-  .MuiAutocomplete-root .MuiInputLabel-root {
+  .MuiAutocomplete-root .MuiInputLabel-root,
+  .word-text-input .MuiInputLabel-root {
     color: #666 !important;
     font-weight: 500;
     font-family: "Source Serif 4", serif;
@@ -56,12 +59,14 @@
   }
   
 
-  .MuiAutocomplete-root .MuiOutlinedInput-notchedOutline {
+  .MuiAutocomplete-root .MuiOutlinedInput-notchedOutline,
+.word-text-input .MuiOutlinedInput-notchedOutline {
     border-color: #ddd;
   }
   
 
-  .MuiAutocomplete-root .Mui-focused .MuiOutlinedInput-notchedOutline {
+  .MuiAutocomplete-root .Mui-focused .MuiOutlinedInput-notchedOutline,
+  .word-text-input .Mui-focused .MuiOutlinedInput-notchedOutline {
     border-color: #000000 !important;
     border-width: 2px;
   }

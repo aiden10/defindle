@@ -6,6 +6,7 @@ import { getUtcDateString, loadLocalStats, normalizeStatsPayload, saveLocalStats
 export interface DailyWordPayload {
   word: string;
   definition: string[];
+  examples: string[];
   date: string;
   today: string;
   isArchive: boolean;
@@ -28,7 +29,7 @@ export function useAuth() {
 }
 
 export function useCustomWord(base64Word: string | null) {
-  const [data, setData] = useState<{ word: string; definition: string[] } | null>(null);
+  const [data, setData] = useState<{ word: string; definition: string[]; examples: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -49,7 +50,11 @@ export function useCustomWord(base64Word: string | null) {
           throw new Error(`Response status: ${response.status}`);
         }
         const json = await response.json();
-        setData({ word: json.word, definition: json.definition });
+        setData({
+          word: json.word,
+          definition: json.definition,
+          examples: Array.isArray(json.examples) ? json.examples : []
+        });
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An unknown error occurred');
       } finally {
@@ -105,6 +110,7 @@ export function useDailyWord(archiveDate: string | null, enabled: boolean = true
           setData({
             word: json.word,
             definition: json.definition,
+            examples: Array.isArray(json.examples) ? json.examples : [],
             date: resolvedDate,
             today: resolvedToday,
             isArchive

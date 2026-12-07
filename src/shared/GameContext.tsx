@@ -11,7 +11,7 @@ import {
     saveLocalStats
 } from './statsStorage';
 import { useUpdateStats } from './hooks';
-import wordKeys from '../resources/words_keys.json';
+import { isValidGuessWord, loadValidWords } from './validWords';
 import customGameKeys from '../resources/custom_game_keys.json';
 
 interface GameContextType {
@@ -28,6 +28,8 @@ interface GameContextType {
     guessedWord: React.RefObject<string>;
     definition: string[];
     setDefinition: (definition: string[]) => void;
+    examples: string[];
+    setExamples: (examples: string[]) => void;
     word: string;
     setWord: (word: string) => void;
     toastVisible: boolean;
@@ -76,6 +78,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const [guesses, setGuesses] = useState<string[]>([]);
     const guessedWord = useRef<string>("");
     const [definition, setDefinition] = useState<string[]>([""]);
+    const [examples, setExamples] = useState<string[]>([]);
     const [word, setWord] = useState<string>("");
     const [toastVisible, setToastVisible] = useState(false);
     const [winScreenVisible, setWinScreenVisible] = useState(false);
@@ -95,6 +98,10 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const [archiveCompletions, setArchiveCompletions] = useState<ArchiveCompletionMap>(() => loadArchiveCompletions());
 
     const { submitDailyResult } = useUpdateStats(setStats);
+
+    useEffect(() => {
+        loadValidWords();
+    }, []);
 
     const recordCompletedGame = useCallback((
         outcome: DailyOutcome,
@@ -167,7 +174,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             return;
         }
 
-        if (!(currentGuess.toLowerCase() in wordKeys)) {
+        if (!isValidGuessWord(currentGuess, word)) {
             setToastVisible(true);
             setToastHeading('Invalid word');
             setToastMessage(`'${currentGuess}' is not a valid word`);
@@ -261,6 +268,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setWord,
         definition,
         setDefinition,
+        examples,
+        setExamples,
         toastVisible,
         setToastVisible,
         winScreenVisible,

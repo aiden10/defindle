@@ -7,6 +7,7 @@ import hashlib
 s3 = boto3.client('s3')
 BUCKET = os.environ.get('BUCKET_NAME', 'defindle-bucket')
 MIN_ARCHIVE_DATE = date(2025, 6, 19)
+_EXAMPLES_CACHE = None
 
 headers = {
     "Content-Type": "application/json",
@@ -23,6 +24,17 @@ def s3_read_json(key):
 
 def s3_write_json(key, data):
     s3.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(data))
+
+
+def get_examples_for_word(word):
+    global _EXAMPLES_CACHE
+    if _EXAMPLES_CACHE is None:
+        try:
+            _EXAMPLES_CACHE = s3_read_json("examples.json")
+        except Exception:
+            _EXAMPLES_CACHE = {}
+    examples = _EXAMPLES_CACHE.get(word, [])
+    return examples if isinstance(examples, list) else []
 
 
 def parse_requested_date(requested_date, today_date=None):
@@ -64,9 +76,14 @@ def get_daily_word(requested_date=None, today_date=None):
         try:
             cache = s3_read_json("cache.json")
             if cache.get("day") == date_string:
+                cached_word = cache["word"]
+                cached_examples = cache.get("examples")
+                if not isinstance(cached_examples, list):
+                    cached_examples = get_examples_for_word(cached_word)
                 return {
-                    "word": cache["word"],
+                    "word": cached_word,
                     "definition": cache["definition"],
+                    "examples": cached_examples,
                     "date": date_string,
                     "today": today_str,
                     "isArchive": False,
@@ -76,14 +93,16 @@ def get_daily_word(requested_date=None, today_date=None):
 
     definitions = s3_read_json("all_definitions.json")
     word, definition = select_word_for_date(definitions, date_string)
+    examples = get_examples_for_word(word)
 
     if not is_archive:
-        cache = {"day": date_string, "word": word, "definition": definition}
+        cache = {"day": date_string, "word": word, "definition": definition, "examples": examples}
         s3_write_json("cache.json", cache)
 
     return {
         "word": word,
         "definition": definition,
+        "examples": examples,
         "date": date_string,
         "today": today_str,
         "isArchive": is_archive,

@@ -20,6 +20,7 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
         endCause,
         word,
         definition,
+        examples,
         winScreenText,
         guesses,
         auth,
@@ -113,6 +114,15 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
                     {showDefinitions && (
                         <div className="win-definitions-card">
                             <PartOfSpeechLine entries={posEntries} className="win-definitions-pos" />
+                            {examples.length > 0 && (
+                                <div className="win-examples-block">
+                                    {examples.map((ex, i) => (
+                                        <p key={i} className="win-example-line">
+                                            &ldquo;{renderRedactedDefinition(ex)}&rdquo;
+                                        </p>
+                                    ))}
+                                </div>
+                            )}
                             <ol className="win-definitions-list">
                                 {definition.map((def, i) => (
                                     <li key={i}>{renderRedactedDefinition(def)}</li>
