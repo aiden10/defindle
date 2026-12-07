@@ -48,31 +48,43 @@ export function PartOfSpeechLine({
 export default function DefinitionContainer() {
     const { definition, examples, guesses, word } = useGame();
     const numToShow = Math.min(1 + guesses.length * 1, definition.length);
+    const numExamplesToShow = Math.min(Math.floor(guesses.length / 2), examples.length);
     const posEntries = getWordPartOfSpeechEntries(word);
 
     return (
-        <div id='definition-container'>
-            <PartOfSpeechLine entries={posEntries} />
+        <div id='content-split'>
+            <div id='definition-container'>
+                <PartOfSpeechLine entries={posEntries} />
+                {definition.map((d, i) => {
+                    const isBlurred = i >= numToShow;
+                    return (
+                        <h1
+                            key={i}
+                            className={isBlurred ? 'blurred' : ''}
+                        >
+                            <mark>{renderRedactedDefinition(d)}</mark>
+                        </h1>
+                    );
+                })}
+            </div>
             {examples.length > 0 && (
-                <div className='word-examples-block' aria-label='Example sentences'>
-                    {examples.map((ex, i) => (
-                        <p key={i} className='word-example-line'>
-                            &ldquo;{renderRedactedDefinition(ex)}&rdquo;
-                        </p>
-                    ))}
-                </div>
+                <aside id='examples-container' aria-label='Example sentences'>
+                    <div className='examples-inner'>
+                        <p className='examples-heading'>examples</p>
+                        {examples.map((ex, i) => {
+                            const isBlurred = i >= numExamplesToShow;
+                            return (
+                                <p
+                                    key={i}
+                                    className={`word-example-line${isBlurred ? ' blurred' : ''}`}
+                                >
+                                    <mark>&ldquo;{renderRedactedDefinition(ex)}&rdquo;</mark>
+                                </p>
+                            );
+                        })}
+                    </div>
+                </aside>
             )}
-            {definition.map((d, i) => {
-                const isBlurred = i >= numToShow;
-                return (
-                    <h1
-                        key={i}
-                        className={isBlurred ? 'blurred' : ''}
-                    >
-                        <mark>{renderRedactedDefinition(d)}</mark>
-                    </h1>
-                );
-            })}
         </div>
     );
 }

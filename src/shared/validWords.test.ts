@@ -14,11 +14,14 @@ describe('validWords', () => {
         expect(matchesDictionary('happily', dict)).toBe(true);
     });
 
-    it('rejects non-words and gibberish', () => {
-        const dict = new Set(['measure', 'species']);
+    it('rejects non-words, gibberish, and fake 2-letter inflections', () => {
+        const dict = new Set(['measure', 'species', 'in', 'at']);
         expect(matchesDictionary('asdfgh', dict)).toBe(false);
         expect(matchesDictionary('1234', dict)).toBe(false);
         expect(matchesDictionary('', dict)).toBe(false);
+        expect(matchesDictionary('ined', dict)).toBe(false);
+        expect(matchesDictionary('ating', dict)).toBe(false);
+        expect(matchesDictionary('ins', dict)).toBe(false);
     });
 
     it('always accepts the target word itself', () => {

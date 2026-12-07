@@ -164,8 +164,8 @@
 
 .win-examples-block {
   margin: 0 0 10px;
-  padding-left: 10px;
-  border-left: 2px solid #a8a86b;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(168, 168, 107, 0.45);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -175,8 +175,8 @@
   margin: 0;
   font-style: italic;
   font-size: 14px;
-  color: #4a4a4a;
-  line-height: 1.4;
+  color: #444;
+  line-height: 1.45;
 }
 
 .win-definitions-list li {

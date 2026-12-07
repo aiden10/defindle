@@ -22,6 +22,9 @@ export function loadValidWords(): Promise<void> {
             return res.text();
         })
         .then((text) => {
+            if (text.trimStart().startsWith('<')) {
+                throw new Error('Unexpected HTML response for valid_words.txt');
+            }
             const nextSet = new Set<string>(baseWordSet);
             for (const line of text.split(/\r?\n/)) {
                 const w = line.trim().toLowerCase();
@@ -49,23 +52,23 @@ export function matchesDictionary(word: string, dict: Set<string>): boolean {
     if (lower.endsWith('ies') && lower.length > 4) {
         candidates.push(lower.slice(0, -3) + 'y');
     }
-    if (lower.endsWith('es') && lower.length > 3) {
+    if (lower.endsWith('es') && lower.length > 4) {
         candidates.push(lower.slice(0, -2), lower.slice(0, -1));
     }
-    if (lower.endsWith('s') && lower.length > 2) {
+    if (lower.endsWith('s') && lower.length > 3) {
         candidates.push(lower.slice(0, -1));
     }
     if (lower.endsWith('ied') && lower.length > 4) {
         candidates.push(lower.slice(0, -3) + 'y');
     }
-    if (lower.endsWith('ed') && lower.length > 3) {
+    if (lower.endsWith('ed') && lower.length > 4) {
         const stem = lower.slice(0, -2);
         candidates.push(stem, stem + 'e');
         if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2]) {
             candidates.push(stem.slice(0, -1));
         }
     }
-    if (lower.endsWith('ing') && lower.length > 4) {
+    if (lower.endsWith('ing') && lower.length > 5) {
         const stem = lower.slice(0, -3);
         candidates.push(stem, stem + 'e');
         if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2]) {
@@ -92,7 +95,7 @@ export function matchesDictionary(word: string, dict: Set<string>): boolean {
         }
     }
 
-    return candidates.some((c) => dict.has(c));
+    return candidates.some((c) => c.length >= 3 && dict.has(c));
 }
 
 export function isValidGuessWord(guess: string, targetWord?: string): boolean {
