@@ -183,7 +183,7 @@ export default function MyApp() {
   }, [error, setToastHeading, setToastMessage, setToastVisible]);
 
   return (
-    <div>
+    <div id="app-shell">
       <Analytics />
       <WinScreen onPlayToday={handlePlayToday} />
       <WordToast />

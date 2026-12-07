@@ -1,11 +1,20 @@
 body {
+    margin: 0;
     background-color: rgb(244, 244, 235);
     background-image: url("../public/bedge-grunge.png");
     overflow: hidden;
     position: relative;
 }
 
+#app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+}
+
 #top-info {
+    flex-shrink: 0;
     font-family: "Source Serif 4", serif;
     display: flex;
     flex-direction: column;
@@ -68,12 +77,9 @@ body {
 }
 
 #inputs {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    margin-bottom: 1.5vh;
-    padding: 0 5%;
+    flex-shrink: 0;
+    position: relative;
+    padding: 8px 5% 1.5vh;
     z-index: 10;
 }
 
@@ -88,16 +94,13 @@ body {
   #input-buttons {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 2vh;
     padding: 0;
   }
-}
 
-@media (min-width: 768px) {
   #inputs {
-    margin-bottom: 2vh;
-    padding: 0 12.5%;
+    padding: 10px 12.5% 2vh;
   }
 }
 

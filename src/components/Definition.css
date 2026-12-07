@@ -16,13 +16,14 @@
 }
 
 #definition-container {
+  flex: 1;
+  min-height: 0;
   padding-left: 1vw;
   padding-right: 1vw;
   padding-bottom: 2vh;
   white-space: pre-line;
   box-sizing: border-box;
   overflow-y: auto;
-  height: calc(100dvh - 300px);
   border-top: solid;
   border-top-width: 3px;
   border-bottom: solid;
@@ -36,19 +37,11 @@
   #definition-container h1{
     font-size: 44px;
   }
-  
-  #definition-container {
-    height: calc(100dvh - 350px);
-  }
 }
 
 @media (min-width: 1024px) {
   #definition-container h1{
     font-size: 34px;
-  }
-  
-  #definition-container {
-    height: calc(100dvh - 310px);
   }
 }
 
