@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { END_CAUSES } from '../shared/types';
 import { useGame } from '../shared/GameContext';
 import { getMerriamWebsterUrl, getWordPartOfSpeechEntries } from '../shared/wordInfo';
+import { isCloseEnoughMatch } from '../shared/validWords';
 import { PartOfSpeechLine, renderRedactedDefinition } from './Definition';
 import Login from './Login';
 import Stats from './Stats';
@@ -85,7 +86,7 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
             )}
             <div id='your-guesses'>
                 {guesses.map((guess, index) => {
-                    const isCorrect = guess.toLowerCase() === word.toLowerCase();
+                    const isCorrect = isCloseEnoughMatch(guess, word);
                     return (
                         <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <p className={isCorrect && endCause !== END_CAUSES.CORRECT ? 'correct-guess' : ''}>{guess}</p>

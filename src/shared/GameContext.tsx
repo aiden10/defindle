@@ -11,7 +11,7 @@ import {
     saveLocalStats
 } from './statsStorage';
 import { useUpdateStats } from './hooks';
-import { isValidGuessWord, loadValidWords } from './validWords';
+import { isCloseEnoughMatch, isValidGuessWord, loadValidWords } from './validWords';
 import customGameKeys from '../resources/custom_game_keys.json';
 
 interface GameContextType {
@@ -189,9 +189,10 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
 
         const updatedGuesses = [...guesses, currentGuess];
+        const isMatch = isCloseEnoughMatch(currentGuess, word);
 
         // incorrect
-        if (currentGuess.toLowerCase() !== word.toLowerCase()) {
+        if (!isMatch) {
             setGuesses(updatedGuesses);
             const outOfGuesses = updatedGuesses.length >= MAX_GUESSES;
             if (!customGame && !isArchiveGame && !isReplay) {

@@ -1,4 +1,4 @@
-import { isValidGuessWord, matchesDictionary } from './validWords';
+import { isCloseEnoughMatch, isValidGuessWord, matchesDictionary } from './validWords';
 
 describe('validWords', () => {
     it('accepts exact words and common English inflections', () => {
@@ -27,5 +27,26 @@ describe('validWords', () => {
     it('always accepts the target word itself', () => {
         expect(isValidGuessWord('species')).toBe(true);
         expect(isValidGuessWord('quixotic', 'quixotic')).toBe(true);
+    });
+
+    it('accepts close morphological and inflectional variants as a match', () => {
+        expect(isCloseEnoughMatch('meals', 'meal')).toBe(true);
+        expect(isCloseEnoughMatch('impotence', 'impotent')).toBe(true);
+        expect(isCloseEnoughMatch('impotent', 'impotence')).toBe(true);
+        expect(isCloseEnoughMatch('happiness', 'happy')).toBe(true);
+        expect(isCloseEnoughMatch('happily', 'happy')).toBe(true);
+        expect(isCloseEnoughMatch('measured', 'measure')).toBe(true);
+        expect(isCloseEnoughMatch('decision', 'decide')).toBe(true);
+        expect(isCloseEnoughMatch('children', 'child')).toBe(true);
+        expect(isCloseEnoughMatch('running', 'run')).toBe(true);
+        expect(isCloseEnoughMatch('violence', 'violent')).toBe(true);
+    });
+
+    it('rejects opposite prefixes and unrelated words as close matches', () => {
+        expect(isCloseEnoughMatch('potent', 'impotent')).toBe(false);
+        expect(isCloseEnoughMatch('unhappy', 'happy')).toBe(false);
+        expect(isCloseEnoughMatch('impossible', 'possible')).toBe(false);
+        expect(isCloseEnoughMatch('party', 'part')).toBe(false);
+        expect(isCloseEnoughMatch('apple', 'application')).toBe(false);
     });
 });
