@@ -76,6 +76,7 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
 
     return (
         <div id='win-screen'>
+            <div className='win-screen-inner'>
             <h1>{winScreenText}</h1>
             {isArchiveGame && (
                 <p className="win-screen-subtitle">Archive game: {gameDate} (does not affect daily stats)</p>
@@ -160,6 +161,7 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
                     sign out
                 </Button>
             )}
+            </div>
         </div>
     );
 }

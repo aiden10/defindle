@@ -4,6 +4,7 @@ import requests
 import bs4
 import re
 import time
+from .misc import *
 
 current_index = 0
 target_index = 4999

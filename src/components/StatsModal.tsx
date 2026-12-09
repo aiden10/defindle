@@ -118,7 +118,7 @@ export default function StatsModal() {
 
                 {!auth.user && (
                     <p className="stats-sync-note">
-                        Saved locally in this browser. Sign in to sync across devices.
+                        Sign in to sync across devices.
                     </p>
                 )}
 

@@ -1,6 +1,5 @@
 
 import json
-import re
 
 SUFFIXES = [
     "ing", "er", "ed", "es", "s", "ly", "ment", "ness", "ful", "less", "able", "ible",
@@ -25,7 +24,7 @@ def update_allowed_words():
         json.dump(d, out)
     
 def censor_words():
-    with open("scraper/all_definitions1.json", "r") as f:
+    with open("scraper/all_definitions.json", "r") as f:
         all_definitions = json.load(f)
     
     for word, definitions in all_definitions.items():

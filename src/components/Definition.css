@@ -3,18 +3,22 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
   border-top: 3px solid #a8a86b;
   border-bottom: 1px solid #a8a86b;
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #c1c17d transparent;
 }
 
 #definition-container h1 {
   color: rgb(45, 45, 45);
   font-family: "Source Serif 4", serif;
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 350;
   font-style: normal;
-  margin: 0.5em 0;
+  line-height: 1.35;
+  margin: 0.45em 0;
   transition: filter 0.3s ease;
 }
 
@@ -25,28 +29,20 @@
 }
 
 #definition-container {
-  flex: 1;
-  min-height: 0;
+  flex: 0 0 auto;
   min-width: 0;
   padding-left: 16px;
   padding-right: 16px;
-  padding-bottom: 2vh;
+  padding-bottom: 16px;
   white-space: pre-line;
   box-sizing: border-box;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #c1c17d transparent;
 }
 
 #examples-container {
   flex-shrink: 0;
-  max-height: 30%;
-  overflow-y: auto;
   border-top: 1px solid #a8a86b;
-  padding: 10px 16px 12px;
+  padding: 12px 16px 16px;
   box-sizing: border-box;
-  scrollbar-width: thin;
-  scrollbar-color: #c1c17d transparent;
 }
 
 .examples-heading {
@@ -63,7 +59,7 @@
   font-family: "Source Serif 4", serif;
   font-style: italic;
   font-weight: 350;
-  font-size: 18px;
+  font-size: 16px;
   color: rgb(45, 45, 45);
   line-height: 1.45;
   transition: filter 0.3s ease;
@@ -88,13 +84,15 @@
   }
 
   #definition-container {
+    flex: 1;
     overflow-y: visible;
     padding-left: 1vw;
     padding-right: 2vw;
+    padding-bottom: 2vh;
   }
 
   #definition-container h1 {
-    font-size: 44px;
+    font-size: 34px;
   }
 
   #examples-container {
@@ -120,14 +118,14 @@
   }
 
   .word-example-line {
-    font-size: 22px;
-    margin-bottom: 18px;
+    font-size: 19px;
+    margin-bottom: 16px;
   }
 }
 
 @media (min-width: 1024px) {
   #definition-container h1 {
-    font-size: 34px;
+    font-size: 28px;
   }
 }
 
