@@ -28,7 +28,6 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
         customGame,
         isArchiveGame,
         gameDate,
-        isReplay,
         setModalOpen,
         setStatsModalOpen,
         setArchiveModalOpen,
@@ -80,9 +79,6 @@ export default function WinScreen({ onPlayToday }: WinScreenProps) {
             <h1>{winScreenText}</h1>
             {isArchiveGame && (
                 <p className="win-screen-subtitle">Archive game: {gameDate} (does not affect daily stats)</p>
-            )}
-            {isReplay && !customGame && !isArchiveGame && (
-                <p className="win-screen-subtitle">Practice replay — daily stats were already recorded.</p>
             )}
             <div id='your-guesses'>
                 {guesses.map((guess, index) => {
